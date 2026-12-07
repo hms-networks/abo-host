@@ -1,0 +1,6 @@
+[submodule "lib/abo-driver-spi"]
+	path = lib/abo-driver-spi
+	url = https://github.com/hms-networks/abo-driver-spi.git
+[submodule "lib/abo-message-channel"]
+	path = lib/abo-message-channel
+	url = https://github.com/hms-networks/abo-message-channel.git

@@ -1,0 +1,39 @@
+# Builds the library on its own, warnings as errors: with ci/config, and with the
+# same configuration without its message channel area, which builds the driver
+# alone.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        configuration: [with-message-channel, cyclic-only]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Configuration without the message channel area
+        if: matrix.configuration == 'cyclic-only'
+        run: |
+          mkdir -p build/cyclic-only-config
+          grep -v 'ABO_SPI_MSGC_AREA_' ci/config/abo_spi_config.h > build/cyclic-only-config/abo_spi_config.h
+          echo "CONFIG_ARGUMENT=-DONE_CONFIG_DIR=$PWD/build/cyclic-only-config" >> "$GITHUB_ENV"
+
+      - name: Configure
+        run: cmake --preset ci $CONFIG_ARGUMENT
+
+      - name: Build
+        run: cmake --build --preset ci
