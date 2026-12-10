@@ -593,9 +593,10 @@ or `..._AboMsgcPort`: some files were built without the defines of
 `ABO_SPI_Counter(&spi, which)` reads one of nine counters,
 `ABO_SPI_COUNTER_ACCEPTED`, `_TRANSFER`, `_SHORT_FRAME`, `_LAYOUT`, `_CRC`,
 `_REPEATED`, `_IDLE`, `_LATE` and `_DEVICE_LOST`. They stop at their maximum
-rather than wrap. **For a support case, send the driver version, the string
-`ABO_SPI_DRIVER_VERSION` in `abo_spi.h`, all nine counters, and with a message
-channel also its counters.**
+rather than wrap. **For a support case, send the versions
+(`ABO_HOST_VERSION` in `abo_version.h`, `ABO_SPI_DRIVER_VERSION` in `abo_spi.h`
+and, with a message channel, `MSGC_VERSION` in `msgc.h`), all nine counters, and
+with a message channel also its counters.**
 
 ## CI build
 
