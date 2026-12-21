@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21) # PROJECT_IS_TOP_LEVEL
 
 project(abo_host
-        VERSION 0.2.0
+        VERSION 0.3.0
         DESCRIPTION "Anybus ONE host library: Fast SPI driver, message channel and parameter server"
         LANGUAGES C)
 

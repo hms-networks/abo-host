@@ -517,10 +517,10 @@ forwards each read or write to your host as a Get or Set over the message
 channel, and the parameter server calls your callbacks:
 
 ```c
-static uint8_t GetParameter(void* context, uint8_t object, uint8_t slot, uint16_t parameter,
-                            uint8_t* value, uint16_t maxSize, uint16_t* size);
-static uint8_t SetParameter(void* context, uint8_t object, uint8_t slot, uint16_t parameter,
-                            const uint8_t* value, uint16_t size);
+static uint16_t GetParameter(void* context, uint8_t object, uint8_t slot, uint16_t parameter,
+                             uint8_t* value, uint16_t maxSize, uint16_t* size);
+static uint16_t SetParameter(void* context, uint8_t object, uint8_t slot, uint16_t parameter,
+                             const uint8_t* value, uint16_t size);
 ```
 
 - A parameter is named by its **PARAMETER#**, three fields: OBJ, the parameter
@@ -533,6 +533,54 @@ static uint8_t SetParameter(void* context, uint8_t object, uint8_t slot, uint16_
 - The ONE checks access and the configured limits before it forwards a
   request. Your callback checks what the configuration cannot express, such as
   a minimum that must stay below a maximum.
+
+**Answering later.** A value behind a slow path, such as a backplane bus,
+cannot be read or written inside the callback. Give the number of requests
+that may wait at once in `abo_settings.h`:
+
+```c
+#define ABO_PARAM_SERVER_PENDING_MAX (4u)
+```
+
+The callback then takes the request's handle, returns
+`ABO_PARAM_SERVER_PENDING`, and the program answers when the value is there:
+
+```c
+static uint16_t GetParameter(void* context, uint8_t object, uint8_t slot, uint16_t parameter,
+                             uint8_t* value, uint16_t maxSize, uint16_t* size)
+{
+   StartBusRead(parameter, ABO_PARAM_SERVER_GetRequestHandle(&paramServer));
+   return ABO_PARAM_SERVER_PENDING;
+}
+
+/* Later, from the task that runs the cycle, when the bus read is done: */
+ABO_PARAM_SERVER_CompleteGet(&paramServer, handle, MSGC_PARAMETERSERVICE_STATUS_OK, busValue, busValueSize);
+```
+
+`ABO_PARAM_SERVER_CompleteSet()` does the same for a Set, with only the status.
+Call `ABO_PARAM_SERVER_Process()` once per cycle, after
+`ABO_SPI_MSGC_AfterCycle()`: it sends a response that waits for room in the
+send queue.
+
+- Other requests are answered while one waits. When every place holds a
+  request, the next one waits in its stream until a place is free, and the
+  requests behind it wait with it.
+- A request with several parameters is answered as one response, when its last
+  parameter is done. The server calls the callbacks in order and waits for each
+  `PENDING` before it calls the next, so a Complete call may run callbacks.
+- The ONE has no timeout for the response, and the network request waits for
+  it. Always complete a `PENDING`, with an error status if the value cannot be
+  had.
+- Complete from the task that runs the cycle, after the callback has returned.
+  A Set callback's `value` stays valid until the Complete call; a Get
+  callback's `value` does not outlive the callback, as the Complete call gives
+  the value.
+- Each place holds a copy of the request, up to `ABO_PARAM_SERVER_REQUEST_MAX`
+  bytes (256 unless you define it), and its response, up to
+  `ABO_PARAM_SERVER_RESPONSE_MAX` bytes: about 550 bytes of RAM a place. A
+  larger request gets an error response.
+- With `ABO_PARAM_SERVER_PENDING_MAX` 0, the default, `PENDING` is answered as
+  `MSGC_PARAMETERSERVICE_STATUS_ERROR_OTHER`.
 
 `abo_param_server.h` gives the exact contract.
 
