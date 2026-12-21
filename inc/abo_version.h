@@ -14,10 +14,10 @@
 #define ABO_VERSION_H
 
 #define ABO_HOST_VERSION_MAJOR 0u
-#define ABO_HOST_VERSION_MINOR 2u
+#define ABO_HOST_VERSION_MINOR 3u
 #define ABO_HOST_VERSION_PATCH 0u
 
 /** @brief The version as text. */
-#define ABO_HOST_VERSION "0.2.0"
+#define ABO_HOST_VERSION "0.3.0"
 
 #endif /* ABO_VERSION_H */

@@ -32,6 +32,16 @@
 /* Requests that may await their response at once: the Configuration ID check and one of the application's. */
 /* #define ABO_MSGC_PENDING_REQUESTS (2u) */
 
+/* Host parameter requests that may wait for a late answer at once, about 550 bytes of RAM each; 0 for none. */
+/* #define ABO_PARAM_SERVER_PENDING_MAX (0u) */
+
+/* Largest request payload a waiting request keeps a copy of. */
+/* #define ABO_PARAM_SERVER_REQUEST_MAX (256u) */
+
+/* Largest response the parameter server builds; a Get value can be 4 bytes less. Each place holds one, or with
+** no places it is on the stack of the task that runs the SPI cycle. */
+/* #define ABO_PARAM_SERVER_RESPONSE_MAX (256u) */
+
 /* Add to a message channel counter. Needs a critical section where a 32-bit store is more than one access. */
 /* #define ABO_PORT_COUNTER_ADD(counter, amount) ((counter) += (amount)) */
 
