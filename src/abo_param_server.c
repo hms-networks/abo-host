@@ -58,7 +58,7 @@ static uint32_t GetValueRoom(const ABO_PARAM_SERVER_Request_t* request)
    return request->room - request->responseSize - MSGC_PARAMETERSERVICE_GET_RESPONSE_VALUE_OFFSET;
 }
 
-static bool CanWait(void)
+static bool CanPend(void)
 {
    return ABO_PARAM_SERVER_PENDING_MAX > 0u;
 }
@@ -193,7 +193,7 @@ static bool ExecuteGet(ABO_PARAM_SERVER_t* server, ABO_PARAM_SERVER_Request_t* r
                                      &size);
       server->current = previous;
 
-      if ((result == ABO_PARAM_SERVER_PENDING) && CanWait())
+      if ((result == ABO_PARAM_SERVER_PENDING) && CanPend())
       {
          request->state = REQUEST_WAITING;
          return false;
@@ -233,7 +233,7 @@ static bool ExecuteSet(ABO_PARAM_SERVER_t* server, ABO_PARAM_SERVER_Request_t* r
                                      entry.valueSize);
       server->current = previous;
 
-      if ((result == ABO_PARAM_SERVER_PENDING) && CanWait())
+      if ((result == ABO_PARAM_SERVER_PENDING) && CanPend())
       {
          request->state = REQUEST_WAITING;
          return false;
@@ -269,7 +269,7 @@ static void ContinueRequest(ABO_PARAM_SERVER_t* server, ABO_PARAM_SERVER_Request
  * nothing is copied then. */
 static bool IsTooLongToCopy(const MSGC_Command_t* command)
 {
-   return CanWait() && (command->payloadLength > ABO_PARAM_SERVER_REQUEST_MAX);
+   return CanPend() && (command->payloadLength > ABO_PARAM_SERVER_REQUEST_MAX);
 }
 
 /* Checks a Get request. False when it is answered or must come again: then status is what the service returns. */
