@@ -53,8 +53,15 @@
 extern "C" {
 #endif
 
-/** @brief Largest response the server builds. A larger one gets MSGC_ERROR_RESPONSE_TOO_LONG. */
+/**
+ * @brief Largest response the server builds. A larger one gets MSGC_ERROR_RESPONSE_TOO_LONG.
+ *
+ * A Get value can be 4 bytes less. Each place holds a response; with ABO_PARAM_SERVER_PENDING_MAX 0 it is on the
+ * stack of the thread that runs the link.
+ */
+#ifndef ABO_PARAM_SERVER_RESPONSE_MAX
 #define ABO_PARAM_SERVER_RESPONSE_MAX (256u)
+#endif
 
 /** @brief Requests that may wait for a late answer at once. 0: no late answers, and no RAM for them. */
 #ifndef ABO_PARAM_SERVER_PENDING_MAX
@@ -135,7 +142,7 @@ typedef struct ABO_PARAM_SERVER_Request
 {
    MSGC_State_t* channel; /* The channel the request came on. */
    MSGC_Command_t command;
-   uint32_t response[ABO_PARAM_SERVER_RESPONSE_MAX / 4u]; /* uint32_t for the 4-byte alignment of each entry. */
+   uint32_t response[(ABO_PARAM_SERVER_RESPONSE_MAX + 3u) / 4u]; /* uint32_t for the 4-byte alignment of each entry. */
    uint32_t responseSize;
    uint32_t room;          /* Get: bytes the response may have. */
    uint16_t count;         /* Entries in the request. */

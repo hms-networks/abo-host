@@ -261,6 +261,9 @@ The platform functions are `ABO_PORT_` macros, whichever library uses them:
 | `ABO_PORT_COPY_MEMORY(destination, source, length)`<br>`ABO_PORT_SET_MEMORY(destination, value, length)` | `memcpy`, `memset` | The platform has faster ones. |
 | `ABO_PORT_CALCULATE_CRC16(crc, data, length)` | A CRC in C | The platform has a CRC unit. CRC-16/CCITT-FALSE continued from `crc`, 0xFFFF to start; the SPI frames and the message channel both use it. |
 | `ABO_MSGC_PENDING_REQUESTS` | 2 | You send more than one request of your own at a time. The Configuration ID check takes one. |
+| `ABO_PARAM_SERVER_PENDING_MAX` | 0 | A host parameter callback answers later, see [Host parameters](#host-parameters). Each place takes about 550 bytes of RAM. |
+| `ABO_PARAM_SERVER_REQUEST_MAX` | 256 | Callbacks answer later, and a Get or Set request with many parameters is larger. |
+| `ABO_PARAM_SERVER_RESPONSE_MAX` | 256 | A host parameter's value is larger than 252 bytes, which also needs larger stream buffers. Each place holds one response; with no places it is on the stack of the task that runs the cycle. |
 | `ABO_PORT_DECLARE_CRITICAL()`<br>`ABO_PORT_ENTER_CRITICAL()`<br>`ABO_PORT_EXIT_CRITICAL()` | Empty | Another task reads the message channel's link state or statistics while the cycle runs. Make them a critical section, e.g. interrupts disabled, or a mutex. Define all three. |
 | `ABO_PORT_COUNTER_ADD(counter, amount)` | `+=` | As above, on a CPU where a 32-bit store is more than one access, e.g. 8- or 16-bit. |
 
@@ -577,8 +580,8 @@ send queue.
   the value.
 - Each place holds a copy of the request, up to `ABO_PARAM_SERVER_REQUEST_MAX`
   bytes (256 unless you define it), and its response, up to
-  `ABO_PARAM_SERVER_RESPONSE_MAX` bytes: about 550 bytes of RAM a place. A
-  larger request gets an error response.
+  `ABO_PARAM_SERVER_RESPONSE_MAX` bytes (also 256): about 550 bytes of RAM a
+  place. A larger request gets an error response.
 - With `ABO_PARAM_SERVER_PENDING_MAX` 0, the default, `PENDING` is answered as
   `MSGC_PARAMETERSERVICE_STATUS_ERROR_OTHER`.
 
