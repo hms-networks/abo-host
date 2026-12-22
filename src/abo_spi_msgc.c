@@ -7,7 +7,7 @@
  * license terms.
  *
  * File:        abo_spi_msgc.c
- * Description: Glue between the Fast SPI driver and the msgc SPI link
+ * Description: Glue between the SPI driver and the msgc SPI link
  */
 
 #include "abo_spi_msgc.h"
