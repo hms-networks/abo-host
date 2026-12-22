@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.21) # PROJECT_IS_TOP_LEVEL
 
 project(abo_host
-        VERSION 0.3.0
-        DESCRIPTION "Anybus ONE host library: Fast SPI driver, message channel and parameter server"
+        VERSION 0.3.1
+        DESCRIPTION "Anybus ONE host library: SPI driver, message channel and parameter server"
         LANGUAGES C)
 
 # A project adds the library with add_subdirectory() and links abo_host:
@@ -58,7 +58,7 @@ else()
 endif()
 
 # ------------------------------------------------------------------------------
-# The Fast SPI driver
+# The SPI driver
 # ------------------------------------------------------------------------------
 
 set(ABO_HOST_DRIVER_DIR "${CMAKE_CURRENT_SOURCE_DIR}/lib/abo-driver-spi")

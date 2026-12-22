@@ -1,6 +1,6 @@
 # abo-host
 
-The host side of an **Anybus ONE** in your embedded application: the Fast SPI
+The host side of an **Anybus ONE** in your embedded application: the SPI
 driver, the message channel (msgc) and the parameter server.
 
 The Anybus ONE talks to the PLC over PROFINET or EtherNet/IP, and to your
@@ -25,7 +25,7 @@ set named *Pump control* holding a value named *Speed setpoint*.
 
 | Part | What it does |
 |---|---|
-| `lib/abo-driver-spi/` | The Fast SPI driver, a submodule: exchanges the cyclic data in the SPI frame. |
+| `lib/abo-driver-spi/` | The SPI driver, a submodule: exchanges the cyclic data in the SPI frame. |
 | `lib/abo-message-channel/` | msgc, the message channel library, a submodule: carries requests and responses in the message channel area of the SPI frame. |
 | `inc/abo_port.h` | The platform functions your application implements. |
 | `inc/abo_spi_msgc.h` | Connects the msgc SPI link to the driver. |

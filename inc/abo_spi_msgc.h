@@ -7,7 +7,7 @@
  * license terms.
  *
  * File:        abo_spi_msgc.h
- * Description: Glue between the Fast SPI driver (lib/abo-driver-spi) and the
+ * Description: Glue between the SPI driver (lib/abo-driver-spi) and the
  *              msgc SPI link (lib/abo-message-channel)
  *
  * The message channel area sits in both frame images at ABO_SPI_MSGC_AREA_OFFSET,
